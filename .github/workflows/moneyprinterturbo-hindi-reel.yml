@@ -1,0 +1,103 @@
+name: Generate Hindi AI Reel (MoneyPrinterTurbo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Video topic or story idea (Hindi or English)"
+        required: true
+        type: string
+      aspect:
+        description: "Video format"
+        required: true
+        default: "9:16"
+        type: choice
+        options:
+          - "9:16"
+          - "16:9"
+          - "1:1"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout OpenMontage
+        uses: actions/checkout@v4
+
+      - name: Checkout MoneyPrinterTurbo
+        uses: actions/checkout@v4
+        with:
+          repository: harry0703/MoneyPrinterTurbo
+          ref: main
+          path: MoneyPrinterTurbo
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
+
+      - name: Install Python and uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: MoneyPrinterTurbo/uv.lock
+
+      - name: Install MoneyPrinterTurbo dependencies
+        working-directory: MoneyPrinterTurbo
+        run: uv sync --frozen --no-dev
+
+      - name: Configure API credentials
+        working-directory: MoneyPrinterTurbo
+        env:
+          MPT_LLM_API_KEY: ${{ secrets.MPT_LLM_API_KEY }}
+          MPT_PEXELS_API_KEY: ${{ secrets.MPT_PEXELS_API_KEY }}
+        run: |
+          if [ -z "$MPT_LLM_API_KEY" ]; then
+            echo "::error::Add the MPT_LLM_API_KEY repository secret (Moonshot/Kimi API key)."
+            exit 1
+          fi
+          if [ -z "$MPT_PEXELS_API_KEY" ]; then
+            echo "::error::Add the MPT_PEXELS_API_KEY repository secret (Pexels API key)."
+            exit 1
+          fi
+          cp config.example.toml config.toml
+          uv run python - <<'PY'
+          import os
+          import toml
+          config = toml.load("config.toml")
+          config["llm_provider"] = "moonshot"
+          config["moonshot_api_key"] = os.environ["MPT_LLM_API_KEY"]
+          config["pexels_api_keys"] = [os.environ["MPT_PEXELS_API_KEY"]]
+          with open("config.toml", "w", encoding="utf-8") as f:
+              toml.dump(config, f)
+          PY
+
+      - name: Generate Hindi vertical video
+        working-directory: MoneyPrinterTurbo
+        env:
+          TOPIC: ${{ inputs.topic }}
+          ASPECT: ${{ inputs.aspect }}
+        run: |
+          uv run python cli.py \
+            --video-subject "$TOPIC" \
+            --video-language hi-IN \
+            --video-script-prompt "Create an engaging Hindi short-form story or explainer with a strong opening hook, clear scene progression, natural spoken Hindi, and a memorable ending. Avoid filler." \
+            --paragraph-number 4 \
+            --video-source pexels \
+            --video-aspect "$ASPECT" \
+            --voice-name hi-IN-SwaraNeural \
+            --subtitle-enabled \
+            --stop-at video
+
+      - name: Upload generated MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: moneyprinterturbo-hindi-reel
+          path: MoneyPrinterTurbo/storage/tasks/**/final-*.mp4
+          if-no-files-found: error
+          retention-days: 14
