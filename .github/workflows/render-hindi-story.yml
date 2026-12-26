@@ -1,4 +1,4 @@
-name: Render first Hindi story animatic
+name: Render Hindi story with H3 AI footage and neural narration
 
 on:
   workflow_dispatch:
