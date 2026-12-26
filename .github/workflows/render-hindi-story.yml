@@ -2,6 +2,12 @@ name: Render first Hindi story animatic
 
 on:
   workflow_dispatch:
+    inputs:
+      generate_ai_video:
+        description: "Generate four paid MiniMax H3 video scenes (uses API credits)"
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - story/akhri-train-ka-musafir
@@ -19,9 +25,9 @@ concurrency:
 
 jobs:
   render:
-    name: Render Hindi story with offline neural narration
+    name: Render Hindi story (H3 AI video is opt-in)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +42,7 @@ jobs:
       - name: Install Hindi fonts and media tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core ffmpeg python3-venv curl
+          sudo apt-get install -y fonts-noto-core ffmpeg python3-venv curl jq
           fc-cache -f
 
       - name: Install Remotion dependencies
@@ -47,7 +53,15 @@ jobs:
         working-directory: remotion-composer
         run: bash scripts/build-akhri-train-audio.sh
 
-      - name: Render illustrated story with audio
+      - name: Generate cinematic footage with MiniMax H3
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_ai_video == true
+        working-directory: remotion-composer
+        env:
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+        run: bash scripts/generate-akhri-train-h3.sh
+
+      - name: Render illustrated fallback when H3 is not selected
+        if: github.event_name != 'workflow_dispatch' || inputs.generate_ai_video != true
         working-directory: remotion-composer
         run: |
           mkdir -p out
@@ -58,13 +72,18 @@ jobs:
       - name: Validate rendered video
         working-directory: remotion-composer
         run: |
-          test -s out/akhri-train-ka-musafir-animatic.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/akhri-train-ka-musafir-animatic.mp4
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.generate_ai_video }}" = "true" ]; then
+            VIDEO="out/akhri-train-ka-musafir-ai-h3.mp4"
+          else
+            VIDEO="out/akhri-train-ka-musafir-animatic.mp4"
+          fi
+          test -s "$VIDEO"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$VIDEO"
 
       - name: Upload video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: akhri-train-ka-musafir-neural-voice
-          path: remotion-composer/out/akhri-train-ka-musafir-animatic.mp4
+          name: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_ai_video && 'akhri-train-ka-musafir-ai-h3' || 'akhri-train-ka-musafir-neural-voice' }}
+          path: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_ai_video && 'remotion-composer/out/akhri-train-ka-musafir-ai-h3.mp4' || 'remotion-composer/out/akhri-train-ka-musafir-animatic.mp4' }}
           if-no-files-found: error
           retention-days: 14
