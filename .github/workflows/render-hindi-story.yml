@@ -35,14 +35,18 @@ jobs:
       - name: Install Hindi fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core ffmpeg
+          sudo apt-get install -y fonts-noto-core ffmpeg espeak-ng
           fc-cache -f
 
       - name: Install Remotion dependencies
         working-directory: remotion-composer
         run: npm ci
 
-      - name: Render animatic
+      - name: Generate Hindi narration and original ambience
+        working-directory: remotion-composer
+        run: bash scripts/build-akhri-train-audio.sh
+
+      - name: Render illustrated story with audio
         working-directory: remotion-composer
         run: |
           mkdir -p out
