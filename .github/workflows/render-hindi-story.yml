@@ -2,6 +2,9 @@ name: Render first Hindi story animatic
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - story/akhri-train-ka-musafir
 
 permissions:
   contents: read
