@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - story/akhri-train-ka-musafir
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
