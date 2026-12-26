@@ -1,0 +1,109 @@
+{
+  "theme": "anime-ghibli",
+  "tailPaddingSeconds": 0,
+  "cuts": [
+    {
+      "id": "hook",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 0,
+      "out_seconds": 6,
+      "text": "रात 12:07… आख़िरी ट्रेन",
+      "backgroundImage": "story-assets/scene-01-last-train.svg",
+      "backgroundOverlay": 0.24,
+      "fontSize": 72,
+      "color": "#FFF4DE",
+      "accentColor": "#F5B85C"
+    },
+    {
+      "id": "stranger",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 6,
+      "out_seconds": 13,
+      "text": "डिब्बे में एक बूढ़ा अजनबी बैठा था…",
+      "backgroundImage": "story-assets/scene-02-stranger.svg",
+      "backgroundOverlay": 0.30,
+      "fontSize": 62,
+      "color": "#F0E6D3"
+    },
+    {
+      "id": "ticket",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 13,
+      "out_seconds": 20,
+      "text": "टिकट पर तारीख़ थी — 14 अगस्त 1976",
+      "backgroundImage": "story-assets/scene-03-ticket.svg",
+      "backgroundOverlay": 0.20,
+      "fontSize": 60,
+      "color": "#FFF0D2",
+      "accentColor": "#FFB347"
+    },
+    {
+      "id": "photo",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 20,
+      "out_seconds": 27,
+      "text": "तस्वीर में बच्चा… बिल्कुल आरव जैसा था।",
+      "backgroundImage": "story-assets/scene-04-photograph.svg",
+      "backgroundOverlay": 0.24,
+      "fontSize": 60,
+      "color": "#FFF0D2"
+    },
+    {
+      "id": "reveal",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 27,
+      "out_seconds": 35,
+      "text": "“तुम्हारे दादाजी ने कहा था… तुम लौटोगे।”",
+      "backgroundImage": "story-assets/scene-05-reveal.svg",
+      "backgroundOverlay": 0.25,
+      "fontSize": 58,
+      "color": "#FFF0D2",
+      "accentColor": "#FFB347"
+    },
+    {
+      "id": "empty-seat",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 35,
+      "out_seconds": 42,
+      "text": "अगला स्टेशन… सीट ख़ाली थी।",
+      "backgroundImage": "story-assets/scene-06-empty-seat.svg",
+      "backgroundOverlay": 0.25,
+      "fontSize": 68,
+      "color": "#E8F0F4"
+    },
+    {
+      "id": "last-line",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 42,
+      "out_seconds": 49,
+      "text": "तस्वीर के पीछे लिखा था — आरव।",
+      "backgroundImage": "story-assets/scene-07-name.svg",
+      "backgroundOverlay": 0.22,
+      "fontSize": 68,
+      "color": "#FFF0D2",
+      "accentColor": "#F5B85C"
+    }
+  ],
+  "overlays": [],
+  "captions": [],
+  "audio": {
+    "narration": {
+      "src": "story-audio/narration.wav",
+      "volume": 1
+    },
+    "music": {
+      "src": "story-audio/train-atmosphere.wav",
+      "volume": 0.32,
+      "fadeInSeconds": 2,
+      "fadeOutSeconds": 4,
+      "loop": true
+    }
+  }
+}
