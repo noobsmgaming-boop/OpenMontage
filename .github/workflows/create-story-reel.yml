@@ -2,15 +2,6 @@ name: Create Hindi Voxel Story Reel
 
 on:
   workflow_dispatch:
-    inputs:
-      story:
-        description: "Story theme (prototype currently renders: आख़िरी फूल)"
-        required: false
-        default: "आख़िरी फूल"
-      duration:
-        description: "Target duration (seconds; prototype renders 36)"
-        required: false
-        default: "36"
 
 permissions:
   contents: read
