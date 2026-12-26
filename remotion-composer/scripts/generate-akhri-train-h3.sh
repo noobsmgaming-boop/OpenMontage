@@ -62,9 +62,9 @@ done
 # Normalize every generated clip before concatenation.
 for i in 1 2 3 4; do
   ffmpeg -y -i "$OUT_DIR/scene-$i.mp4" \
-    -an -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p" \
+    -an -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p" \
     -c:v libx264 -preset veryfast -crf 19 "$OUT_DIR/normalized-$i.mp4"
-  printf "file '%s/normalized-%s.mp4'\n" "$OUT_DIR" "$i" >> "$OUT_DIR/concat.txt"
+  printf "file '%s/%s/normalized-%s.mp4'\n" "$PWD" "$OUT_DIR" "$i" >> "$OUT_DIR/concat.txt"
 done
 
 ffmpeg -y -f concat -safe 0 -i "$OUT_DIR/concat.txt" \
