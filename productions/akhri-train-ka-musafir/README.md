@@ -7,8 +7,9 @@
 - Target for this first pass: ~48 seconds
 - Runtime: Remotion
 - Cost: ₹0 provider/API spend; GitHub Actions minutes may be subject to account limits
-- Visual treatment: animated cinematic typography and atmospheric colour fields. This is an animatic, not yet the final image-led film.
-- Audio: no narration or music in this first pass. Do not imply Piper Hindi voice is available until a Hindi voice model is installed and tested.
+- Visual treatment: seven original illustrated SVG scene plates with animated camera movement and Hindi story cards.
+- Audio pass: generated Hindi narration using the system Hindi eSpeak NG voice, plus an original generated rain/train rumble and suspense drone. Voice quality is a draft synthetic voice, not a human performance.
+- No paid API keys, copyrighted songs, or unlicensed footage are used.
 
 ## Logline
 बारिश भरी रात में आख़िरी ट्रेन में अकेला बैठा आरव एक ऐसे यात्री से मिलता है, जिसका टिकट उसी तारीख़ का है—लेकिन पचास साल पुराना।
@@ -44,6 +45,7 @@
 **Narrative:** तस्वीर के पीछे एक तारीख़ लिखी थी—14 अगस्त 1976। और नीचे… आरव का नाम।
 
 ## Production notes
+- Current revision upgrades the initial text-only animatic with seven illustrated scene backgrounds, Hindi narration, and generated train/rain ambience. The Actions build validates the final MP4 and uploads it as an artifact.
 - Keep the story original; do not imitate a specific film or creator.
 - No copyrighted songs or unlicensed footage.
 - Next production pass should add original scene art, tested Hindi narration, ambience/music with clear licensing, then review before any public upload.
