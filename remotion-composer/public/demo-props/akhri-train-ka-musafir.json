@@ -1,0 +1,86 @@
+{
+  "theme": "anime-ghibli",
+  "tailPaddingSeconds": 0,
+  "cuts": [
+    {
+      "id": "hook",
+      "source": "",
+      "type": "hero_title",
+      "in_seconds": 0,
+      "out_seconds": 6,
+      "text": "रात 12:07",
+      "subtitle": "आख़िरी ट्रेन",
+      "backgroundColor": "#080D19",
+      "accentColor": "#F5B85C"
+    },
+    {
+      "id": "stranger",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 6,
+      "out_seconds": 13,
+      "text": "डिब्बे में अब सिर्फ़ एक अजनबी था…",
+      "fontSize": 68,
+      "backgroundColor": "#101B2A",
+      "color": "#F0E6D3"
+    },
+    {
+      "id": "ticket",
+      "source": "",
+      "type": "hero_title",
+      "in_seconds": 13,
+      "out_seconds": 20,
+      "text": "14 अगस्त 1976",
+      "subtitle": "जबकि आज साल था 2026",
+      "backgroundColor": "#191323",
+      "accentColor": "#FFB347"
+    },
+    {
+      "id": "photo",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 20,
+      "out_seconds": 27,
+      "text": "उस तस्वीर में बच्चा… बिल्कुल आरव जैसा था।",
+      "fontSize": 64,
+      "backgroundColor": "#101B2A",
+      "color": "#F0E6D3"
+    },
+    {
+      "id": "reveal",
+      "source": "",
+      "type": "hero_title",
+      "in_seconds": 27,
+      "out_seconds": 35,
+      "text": "तुम्हारे दादाजी…",
+      "subtitle": "ने कहा था कि तुम लौटोगे।",
+      "backgroundColor": "#211722",
+      "accentColor": "#FFB347"
+    },
+    {
+      "id": "empty-seat",
+      "source": "",
+      "type": "text_card",
+      "in_seconds": 35,
+      "out_seconds": 42,
+      "text": "अगला स्टेशन आया। सीट ख़ाली थी।",
+      "fontSize": 68,
+      "backgroundColor": "#101B2A",
+      "color": "#F0E6D3"
+    },
+    {
+      "id": "last-line",
+      "source": "",
+      "type": "hero_title",
+      "in_seconds": 42,
+      "out_seconds": 49,
+      "text": "कुछ सफ़र कभी ख़त्म नहीं होते।",
+      "subtitle": "आख़िरी ट्रेन का मुसाफ़िर",
+      "backgroundColor": "#080D19",
+      "accentColor": "#F5B85C"
+    }
+  ],
+  "overlays": [],
+  "captions": [],
+  "audio": {}
+}
