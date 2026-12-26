@@ -1,10 +1,17 @@
-name: Render first Hindi story animatic
+name: Render Hindi story with H3 AI footage and neural narration
 
 on:
   workflow_dispatch:
+    inputs:
+      generate_ai_video:
+        description: "Generate four paid MiniMax H3 video scenes (uses API credits)"
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - story/akhri-train-ka-musafir
+      - improve/hindi-neural-narration
   pull_request:
     branches:
       - main
@@ -18,9 +25,9 @@ concurrency:
 
 jobs:
   render:
-    name: Render zero-key Hindi animatic
+    name: Render Hindi story (H3 AI video is opt-in)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,21 +39,29 @@ jobs:
           cache: npm
           cache-dependency-path: remotion-composer/package-lock.json
 
-      - name: Install Hindi fonts
+      - name: Install Hindi fonts and media tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core ffmpeg espeak-ng
+          sudo apt-get install -y fonts-noto-core ffmpeg python3-venv curl jq
           fc-cache -f
 
       - name: Install Remotion dependencies
         working-directory: remotion-composer
         run: npm ci
 
-      - name: Generate Hindi narration and original ambience
+      - name: Generate Hindi neural narration and original ambience
         working-directory: remotion-composer
         run: bash scripts/build-akhri-train-audio.sh
 
-      - name: Render illustrated story with audio
+      - name: Generate cinematic footage with MiniMax H3
+        if: (github.event_name == 'workflow_dispatch' && inputs.generate_ai_video == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[generate-h3]'))
+        working-directory: remotion-composer
+        env:
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+        run: bash scripts/generate-akhri-train-h3.sh
+
+      - name: Render illustrated fallback when H3 is not selected
+        if: (github.event_name != 'workflow_dispatch' || inputs.generate_ai_video != true) && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[generate-h3]'))
         working-directory: remotion-composer
         run: |
           mkdir -p out
@@ -57,13 +72,18 @@ jobs:
       - name: Validate rendered video
         working-directory: remotion-composer
         run: |
-          test -s out/akhri-train-ka-musafir-animatic.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/akhri-train-ka-musafir-animatic.mp4
+          if { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.generate_ai_video }}" = "true" ]; } || { [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[generate-h3]"* ]]; }; then
+            VIDEO="out/akhri-train-ka-musafir-ai-h3.mp4"
+          else
+            VIDEO="out/akhri-train-ka-musafir-animatic.mp4"
+          fi
+          test -s "$VIDEO"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$VIDEO"
 
       - name: Upload video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: akhri-train-ka-musafir-animatic
-          path: remotion-composer/out/akhri-train-ka-musafir-animatic.mp4
+          name: ${{ ((github.event_name == 'workflow_dispatch' && inputs.generate_ai_video) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[generate-h3]'))) && 'akhri-train-ka-musafir-ai-h3' || 'akhri-train-ka-musafir-neural-voice' }}
+          path: ${{ ((github.event_name == 'workflow_dispatch' && inputs.generate_ai_video) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[generate-h3]'))) && 'remotion-composer/out/akhri-train-ka-musafir-ai-h3.mp4' || 'remotion-composer/out/akhri-train-ka-musafir-animatic.mp4' }}
           if-no-files-found: error
           retention-days: 14
