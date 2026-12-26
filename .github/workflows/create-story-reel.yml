@@ -1,0 +1,35 @@
+name: Create Hindi Voxel Story Reel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install renderer and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
+          python -m pip install --upgrade pip
+          python -m pip install Pillow
+
+      - name: Render vertical voxel story
+        run: python tools/reel_generator.py
+        env:
+          OUTPUT_DIR: output
+
+      - name: Upload MP4 reel
+        uses: actions/upload-artifact@v4
+        with:
+          name: hindi-voxel-story-reel
+          path: output/last-flower-hindi-reel.mp4
+          if-no-files-found: error
+          retention-days: 14
