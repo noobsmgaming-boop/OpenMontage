@@ -54,14 +54,14 @@ jobs:
         run: bash scripts/build-akhri-train-audio.sh
 
       - name: Generate cinematic footage with MiniMax H3
-        if: github.event_name == 'workflow_dispatch' && inputs.generate_ai_video == true
+        if: (github.event_name == 'workflow_dispatch' && inputs.generate_ai_video == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[generate-h3]'))
         working-directory: remotion-composer
         env:
           MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
         run: bash scripts/generate-akhri-train-h3.sh
 
       - name: Render illustrated fallback when H3 is not selected
-        if: github.event_name != 'workflow_dispatch' || inputs.generate_ai_video != true
+        if: (github.event_name != 'workflow_dispatch' || inputs.generate_ai_video != true) && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[generate-h3]'))
         working-directory: remotion-composer
         run: |
           mkdir -p out
@@ -72,7 +72,7 @@ jobs:
       - name: Validate rendered video
         working-directory: remotion-composer
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.generate_ai_video }}" = "true" ]; then
+          if { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.generate_ai_video }}" = "true" ]; } || { [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[generate-h3]"* ]]; }; then
             VIDEO="out/akhri-train-ka-musafir-ai-h3.mp4"
           else
             VIDEO="out/akhri-train-ka-musafir-animatic.mp4"
@@ -83,7 +83,7 @@ jobs:
       - name: Upload video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_ai_video && 'akhri-train-ka-musafir-ai-h3' || 'akhri-train-ka-musafir-neural-voice' }}
-          path: ${{ github.event_name == 'workflow_dispatch' && inputs.generate_ai_video && 'remotion-composer/out/akhri-train-ka-musafir-ai-h3.mp4' || 'remotion-composer/out/akhri-train-ka-musafir-animatic.mp4' }}
+          name: ${{ (github.event_name == 'workflow_dispatch' && inputs.generate_ai_video) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[generate-h3]')) && 'akhri-train-ka-musafir-ai-h3' || 'akhri-train-ka-musafir-neural-voice' }}
+          path: ${{ (github.event_name == 'workflow_dispatch' && inputs.generate_ai_video) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[generate-h3]')) && 'remotion-composer/out/akhri-train-ka-musafir-ai-h3.mp4' || 'remotion-composer/out/akhri-train-ka-musafir-animatic.mp4' }}
           if-no-files-found: error
           retention-days: 14
